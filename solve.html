@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI — Solve</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.solve-header { margin-bottom: 32px; text-align: center; }
+.solve-header h1 { font-size: clamp(24px,4vw,36px); font-weight: 800; margin-bottom: 8px; }
+.solve-header p { color: var(--text2); font-size: 15px; }
+
+.subjects-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 20px;
+  scrollbar-width: none;
+}
+.subjects-scroll::-webkit-scrollbar { display: none; }
+
+.subject-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  color: var(--text2);
+}
+.subject-pill:hover, .subject-pill.active {
+  background: var(--orange);
+  color: #fff;
+  border-color: var(--orange);
+}
+
+.input-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.img-drop-area {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+  font-size: 13px;
+  color: var(--text3);
+}
+.img-drop-area:hover { border-color: var(--orange); color: var(--orange); }
+
+.question-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.question-textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  resize: none;
+  min-height: 56px;
+  max-height: 200px;
+  outline: none;
+  line-height: 1.6;
+}
+.question-textarea::placeholder { color: var(--text3); }
+
+.thinking-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text3);
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.toggle-switch {
+  width: 36px; height: 20px;
+  background: var(--bg4);
+  border-radius: 10px;
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-switch.on { background: var(--orange); }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: transform 0.2s;
+}
+.toggle-switch.on::after { transform: translateX(16px); }
+
+.send-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.send-btn:hover { background: var(--orange-light); transform: scale(1.05); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ANSWER AREA */
+.answer-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+  animation: fadeUp 0.3s ease;
+}
+
+.answer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.answer-header .ai-icon {
+  width: 36px; height: 36px;
+  background: rgba(255,92,26,0.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.answer-header h3 { font-size: 15px; color: var(--orange); }
+
+.answer-content {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text2);
+  white-space: pre-wrap;
+}
+
+.answer-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.answer-action {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.answer-action:hover { border-color: var(--orange); color: var(--orange); }
+
+/* HISTORY */
+.history-section { margin-top: 32px; }
+.history-section h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text2); }
+
+.history-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-item:hover { border-color: var(--orange); }
+.history-q { font-size: 14px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-time { font-size: 12px; color: var(--text3); }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="app-layout">
+<!-- MOBILE TOP BAR -->
+<div class="mobile-topbar">
+  <div class="mobile-logo">⚡ StudyAI</div>
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">⚡ StudyAI</div>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard.html">📚 Study Sets</a></li>
+    <li><a href="solve.html" class="active">🤖 Solve</a></li>
+    <li><a href="paper-grader.html">📄 Paper Grader</a></li>
+  </ul>
+  <div class="sidebar-bottom"><a href="index.html" style="font-size:13px;color:var(--text3);">🏠 Home</a></div>
+</aside>
+
+<main class="main-content">
+  <div class="solve-header">
+    <h1>What do you want to solve?</h1>
+    <p>Ask any question and get detailed AI-powered explanations</p>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="subjects-scroll" id="subjectsScroll">
+    <div class="subject-pill active" data-subject="General" onclick="selectSubject(this)">🚀 General</div>
+    <div class="subject-pill" data-subject="Biology" onclick="selectSubject(this)">🌿 Biology</div>
+    <div class="subject-pill" data-subject="Math" onclick="selectSubject(this)">📐 Math</div>
+    <div class="subject-pill" data-subject="Chemistry" onclick="selectSubject(this)">⚗️ Chemistry</div>
+    <div class="subject-pill" data-subject="Physics" onclick="selectSubject(this)">⚛️ Physics</div>
+    <div class="subject-pill" data-subject="History" onclick="selectSubject(this)">📜 History</div>
+    <div class="subject-pill" data-subject="English" onclick="selectSubject(this)">📖 English</div>
+    <div class="subject-pill" data-subject="Economics" onclick="selectSubject(this)">💹 Economics</div>
+    <div class="subject-pill" data-subject="Computer Science" onclick="selectSubject(this)">💻 CS</div>
+  </div>
+
+  <!-- INPUT BOX -->
+  <div class="input-box">
+    <div class="img-drop-area" onclick="document.getElementById('imgInput').click()">
+      🖼️ Drag & drop or click to add an image
+      <input type="file" id="imgInput" accept="image/*" style="display:none;" onchange="handleImage(this)">
+    </div>
+    <div id="imgPreview" style="display:none;margin-bottom:12px;">
+      <img id="imgEl" style="max-height:200px;border-radius:8px;max-width:100%;">
+      <button onclick="removeImage()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:12px;margin-left:8px;">✕ Remove</button>
+    </div>
+    <div class="question-input-row">
+      <textarea class="question-textarea" id="questionInput" placeholder="Type your question here..." rows="2" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="solveQuestion()">↑</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+      <div class="thinking-toggle" onclick="toggleThinking()">
+        <div class="toggle-switch" id="thinkingToggle"></div>
+        <span id="thinkingLabel">Thinking mode off</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANSWER AREA -->
+  <div id="answerArea"></div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection" style="display:none;">
+    <h3>⏱ Recent Questions</h3>
+    <div id="historyList"></div>
+  </div>
+</main>
+</div>
+
+<script src="app.js"></script>
+<script>
+let selectedSubject = 'General';
+let thinkingMode = false;
+let uploadedImage = null;
+let solveHistory = JSON.parse(localStorage.getItem('studyai_solve_history') || '[]');
+
+function selectSubject(el) {
+  document.querySelectorAll('.subject-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selectedSubject = el.dataset.subject;
+}
+
+function toggleThinking() {
+  thinkingMode = !thinkingMode;
+  document.getElementById('thinkingToggle').classList.toggle('on', thinkingMode);
+  document.getElementById('thinkingLabel').textContent = thinkingMode ? 'Thinking mode on' : 'Thinking mode off';
+}
+
+function handleKey(e) {
+  if(e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    solveQuestion();
+  }
+}
+
+function handleImage(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImage = e.target.result;
+    document.getElementById('imgEl').src = uploadedImage;
+    document.getElementById('imgPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  uploadedImage = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgInput').value = '';
+}
+
+async function solveQuestion() {
+  const question = document.getElementById('questionInput').value.trim();
+  if(!question) { showToast('Please type a question','error'); return; }
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '⟳';
+
+  const answerArea = document.getElementById('answerArea');
+  answerArea.innerHTML = `
+    <div class="answer-card">
+      <div class="answer-header">
+        <div class="ai-icon">🤖</div>
+        <h3>Generating answer...</h3>
+      </div>
+      <div class="loading-state"><div class="loading-spinner"></div><span>Analyzing your question...</span></div>
+    </div>`;
+
+  try {
+    const thinkingNote = thinkingMode ? 'Think step by step before answering. Show your reasoning clearly.' : '';
+    const systemPrompt = `You are an expert ${selectedSubject} tutor. Provide clear, detailed, educational answers. Use simple language. ${thinkingNote}`;
+    const answer = await callGemini(`${systemPrompt}\n\nQuestion: ${question}`);
+
+    answerArea.innerHTML = `
+      <div class="answer-card">
+        <div class="answer-header">
+          <div class="ai-icon">🤖</div>
+          <h3>AI Answer — ${selectedSubject}</h3>
+        </div>
+        <div class="answer-content">${answer}</div>
+        <div class="answer-actions">
+          <button class="answer-action" onclick="copyAnswer(this)">📋 Copy</button>
+          <button class="answer-action" onclick="askFollowUp()">💬 Follow-up</button>
+          <button class="answer-action" onclick="clearAnswer()">🗑️ Clear</button>
+        </div>
+      </div>`;
+
+    // Save to history
+    solveHistory.unshift({ question, subject: selectedSubject, time: new Date().toISOString() });
+    solveHistory = solveHistory.slice(0, 10);
+    localStorage.setItem('studyai_solve_history', JSON.stringify(solveHistory));
+    renderHistory();
+
+    document.getElementById('questionInput').value = '';
+  } catch(e) {
+    answerArea.innerHTML = `<div class="answer-card"><div style="color:var(--red);">Error: ${e.message}</div></div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '↑';
+}
+
+function copyAnswer(btn) {
+  const content = document.querySelector('.answer-content')?.textContent;
+  if(content) navigator.clipboard.writeText(content).then(() => showToast('Copied!'));
+}
+
+function askFollowUp() {
+  document.getElementById('questionInput').focus();
+  document.getElementById('questionInput').placeholder = 'Ask a follow-up question...';
+}
+
+function clearAnswer() {
+  document.getElementById('answerArea').innerHTML = '';
+}
+
+function renderHistory() {
+  if(solveHistory.length === 0) return;
+  document.getElementById('historySection').style.display = 'block';
+  document.getElementById('historyList').innerHTML = solveHistory.map(h => `
+    <div class="history-item" onclick="document.getElementById('questionInput').value='${h.question.replace(/'/g,"\\'")}';selectSubjectByName('${h.subject}')">
+      <div class="history-q">${h.question}</div>
+      <div class="history-time">${h.subject} · ${new Date(h.time).toLocaleDateString()}</div>
+    </div>`).join('');
+}
+
+function selectSubjectByName(name) {
+  const pill = [...document.querySelectorAll('.subject-pill')].find(p => p.dataset.subject === name);
+  if(pill) selectSubject(pill);
+}
+
+renderHistory();
+</script>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <a href="dashboard.html" class="bottom-nav-item">
+      <span class="nav-icon">📚</span>Study Sets
+    </a>
+    <a href="solve.html" class="bottom-nav-item active">
+      <span class="nav-icon">🤖</span>Solve
+    </a>
+    <a href="paper-grader.html" class="bottom-nav-item">
+      <span class="nav-icon">📄</span>Grader
+    </a>
+    <a href="index.html" class="bottom-nav-item">
+      <span class="nav-icon">🏠</span>Home
+    </a>
+  </div>
+</nav>
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if(sidebar && overlay) {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('visible');
+  }
+}
+</script>
+</body>
+</html>
